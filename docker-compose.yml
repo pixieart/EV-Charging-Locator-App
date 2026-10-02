@@ -1,0 +1,51 @@
+# Container definition for the EV Charging Locator API.
+#
+# Usage:
+#   docker compose up --build
+#
+# Required: set the secrets below (or provide them via an env file) before
+# starting. The API refuses to boot in production without JWT_SECRET,
+# ENCRYPTION_KEY, and CORS_ORIGINS.
+
+services:
+  api:
+    build:
+      # Context is the repository root because the Dockerfile copies backend/.
+      context: .
+      dockerfile: backend/Dockerfile
+    image: ev-charging-locator-api
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_DATA_DIR: /data
+
+      # --- Secrets (REQUIRED) -------------------------------------------------
+      # Provide these from the host environment or a .env file next to this
+      # compose file. Never commit real values.
+      JWT_SECRET: "${JWT_SECRET:?set JWT_SECRET before starting}"
+      ENCRYPTION_KEY: "${ENCRYPTION_KEY:?set ENCRYPTION_KEY before starting}"
+      ENCRYPTION_SALT: "${ENCRYPTION_SALT:-}"
+
+      # --- CORS (REQUIRED in production) --------------------------------------
+      CORS_ORIGINS: "${CORS_ORIGINS:?set CORS_ORIGINS before starting}"
+
+      # --- Optional tuning ----------------------------------------------------
+      JWT_EXPIRES_IN: "${JWT_EXPIRES_IN:-8h}"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+      TRUST_PROXY: "${TRUST_PROXY:-1}"
+      RATE_LIMIT_ENABLED: "${RATE_LIMIT_ENABLED:-true}"
+      PAYMENT_SWEEP_INTERVAL_MS: "${PAYMENT_SWEEP_INTERVAL_MS:-1000}"
+
+      # Demo accounts stay off in production unless explicitly enabled.
+      SEED_DEMO_ACCOUNTS: "${SEED_DEMO_ACCOUNTS:-}"
+
+    volumes:
+      # The SQLite file and its WAL sidecars persist here across restarts and
+      # image rebuilds.
+      - ev-locator-data:/data
+
+volumes:
+  ev-locator-data:

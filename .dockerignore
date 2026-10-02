@@ -1,0 +1,27 @@
+# Build context exclusions. Keeping the image small and free of local state.
+node_modules
+**/node_modules
+npm-debug.log*
+
+# Local database and its WAL/SHM sidecars must never be baked into an image.
+backend/data
+*.db
+*.db-wal
+*.db-shm
+
+# Secrets and local environment files.
+.env
+.env.*
+!.env.example
+
+# Documentation and tooling not needed at runtime.
+.doc_work
+docs
+.vscode
+.expo
+.git
+.gitignore
+*.md
+
+# Test artefacts.
+coverage

@@ -3,25 +3,27 @@ import { Platform } from 'react-native';
 
 const isWeb = Platform.OS === 'web';
 
-function webStorage(key) {
-  if (key === 'ev_token') {
-    return sessionStorage;
-  }
+// Web storage persists both the session token and the station cache in
+// localStorage, so a registered/logged-in user is still signed in after the
+// tab or browser window is closed.
+function webStorage(_key) {
   return localStorage;
 }
 
+// Read a saved value from the platform-appropriate storage layer.
+// Never throws: offline mode depends on this read succeeding even when storage is unavailable.
 export async function getItem(key) {
-  if (isWeb) {
-    return webStorage(key).getItem(key);
-  }
-
   try {
+    if (isWeb) {
+      return webStorage(key).getItem(key);
+    }
     return await SecureStore.getItemAsync(key);
   } catch {
     return null;
   }
 }
 
+// Save a value for offline cache or session persistence.
 export async function setItem(key, value) {
   if (isWeb) {
     webStorage(key).setItem(key, value);
@@ -35,6 +37,7 @@ export async function setItem(key, value) {
   }
 }
 
+// Remove a saved value when the user logs out or cache needs clearing.
 export async function deleteItem(key) {
   if (isWeb) {
     webStorage(key).removeItem(key);

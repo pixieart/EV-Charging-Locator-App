@@ -5,15 +5,28 @@
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "dev": "node scripts/dev.js",
+    "test": "cross-env NODE_ENV=test node --test",
+    "db:backup": "node scripts/backup.js backup",
+    "db:restore": "node scripts/backup.js restore",
+    "db:backups": "node scripts/backup.js list",
+    "db:seed": "node scripts/seed-accounts.js",
+    "stations:preview": "node scripts/import-stations.js --dry-run",
+    "stations:import": "node scripts/import-stations.js",
+    "stations:reviews:preview": "node scripts/apply-reviews.js --dry-run",
+    "stations:reviews": "node scripts/apply-reviews.js"
   },
   "dependencies": {
+    "better-sqlite3": "^13.0.3",
     "cors": "^2.8.5",
     "express": "^4.19.2",
+    "express-rate-limit": "^8.7.0",
     "helmet": "^7.0.1",
     "jsonwebtoken": "^9.0.1"
   },
   "devDependencies": {
+    "cross-env": "^10.1.0",
+    "dotenv": "^16.6.1",
     "supertest": "^7.0.0"
   }
 }

@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EV Locator · Administration</title>
+    <style>
+      :root {
+        --ink: #19362c;
+        --muted: #697a72;
+        --green: #16814e;
+        --deep: #0e2a22;
+        --line: #dfe6e1;
+        --bg: #f5f7f4;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      header {
+        background: var(--deep);
+        color: #fff;
+        padding: 22px 26px;
+      }
+      header h1 { margin: 0; font-size: 20px; letter-spacing: .2px; }
+      header p { margin: 6px 0 0; color: #a9cbb9; font-size: 13px; }
+      main { padding: 22px 26px 60px; max-width: 1180px; margin: 0 auto; }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+      h2 { font-size: 15px; margin: 0 0 14px; }
+      label { display: block; font-size: 12px; font-weight: 700; margin: 0 0 6px; color: var(--muted); }
+      input {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        font-size: 14px;
+        margin-bottom: 14px;
+      }
+      button {
+        background: var(--green);
+        color: #fff;
+        border: 0;
+        border-radius: 9px;
+        padding: 11px 18px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:hover { background: #12663e; }
+      button.ghost { background: #eef4f0; color: var(--ink); }
+      .row { display: flex; gap: 14px; flex-wrap: wrap; }
+      .row > div { flex: 1 1 220px; }
+      .stat { flex: 1 1 150px; }
+      .stat .value { font-size: 26px; font-weight: 800; }
+      .stat .label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+      tbody tr:hover { background: #fafcfb; }
+      .pill {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .pill.admin { background: #e5f2ea; color: #14663f; }
+      .pill.driver { background: #eef1f5; color: #44556b; }
+      .vehicles { color: var(--muted); font-size: 12px; line-height: 1.5; }
+      .error { color: #b3261e; font-size: 13px; margin-top: 10px; }
+      .hidden { display: none; }
+      .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+      .muted { color: var(--muted); font-size: 12px; }
+      code { background: #eef4f0; padding: 2px 6px; border-radius: 5px; font-size: 12px; }
+
+      /* --- Tabs --- */
+      .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+      .tab {
+        background: #eef4f0; color: var(--ink); border: 1px solid transparent;
+        padding: 9px 16px; border-radius: 9px; font-weight: 700; cursor: pointer;
+      }
+      .tab.active { background: var(--deep); color: #fff; }
+      .tab .count {
+        display: inline-block; background: #c8102e; color: #fff; border-radius: 999px;
+        font-size: 11px; padding: 1px 7px; margin-left: 6px; font-weight: 800;
+      }
+
+      /* --- Verification cards --- */
+      .review {
+        border: 1px solid var(--line); border-radius: 12px; padding: 16px;
+        margin-bottom: 12px; background: #fff;
+      }
+      .review-head { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+      .review-name { font-size: 15px; font-weight: 800; margin: 0 0 4px; }
+      .review-meta { color: var(--muted); font-size: 12px; line-height: 1.7; }
+      .review-facts { display: flex; gap: 18px; flex-wrap: wrap; margin: 12px 0; }
+      .fact { min-width: 92px; }
+      .fact .k { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+      .fact .v { font-size: 14px; font-weight: 700; }
+      .fact .v.missing { color: #b3261e; font-weight: 600; font-style: italic; }
+      .warn {
+        background: #fff6e5; border: 1px solid #e8c07d; color: #8a5a12;
+        border-radius: 9px; padding: 9px 11px; font-size: 12px; margin: 10px 0;
+      }
+      .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .actions input {
+        margin: 0; flex: 1 1 220px; padding: 9px 11px; font-size: 13px;
+      }
+      button.danger { background: #b3261e; }
+      button.danger:hover { background: #8f1e18; }
+      button.small { padding: 9px 14px; font-size: 13px; }
+      button:disabled { opacity: .5; cursor: not-allowed; }
+      .toast {
+        position: fixed; right: 22px; bottom: 22px; background: var(--deep); color: #fff;
+        padding: 13px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
+        box-shadow: 0 8px 24px rgba(0,0,0,.2); z-index: 50;
+      }
+      .empty { color: var(--muted); font-size: 13px; padding: 18px 0; text-align: center; }
+
+      /* --- Evidence block --- */
+      .evidence {
+        background: #f7faf8; border: 1px solid var(--line); border-radius: 10px;
+        padding: 11px 13px; margin: 10px 0; font-size: 12px; line-height: 1.8;
+      }
+      .evidence-title {
+        font-size: 10px; text-transform: uppercase; letter-spacing: .6px;
+        color: var(--muted); font-weight: 800; margin-bottom: 5px;
+      }
+      .evidence a { color: #12663e; }
+      .evidence .row-line { display: flex; gap: 8px; }
+      .evidence .k { color: var(--muted); min-width: 108px; }
+      .evidence .v { color: var(--ink); font-weight: 600; word-break: break-word; }
+      .evidence .v.strong { color: #12663e; }
+
+      /* A mapper's own fixme is the closest thing to the source telling you it is
+         unsure, so it is styled as a caution rather than ordinary text. */
+      .fixme {
+        background: #fff6e5; border: 1px solid #e8c07d; color: #8a5a12;
+        border-radius: 9px; padding: 9px 11px; font-size: 12px; margin: 8px 0;
+      }
+      .fixme strong { display: block; margin-bottom: 2px; }
+
+      .stale {
+        background: #fdecea; border: 1px solid #e8b4ae; color: #8c2b23;
+        border-radius: 9px; padding: 9px 11px; font-size: 12px; margin: 8px 0;
+      }
+
+      .flag {
+        background: #fdecea; border: 1px solid #c8102e; color: #8c2b23;
+        border-radius: 9px; padding: 10px 12px; font-size: 12px; margin: 8px 0;
+        font-weight: 700;
+      }
+
+      .batch-note { color: var(--muted); font-size: 11px; margin-top: 4px; font-style: italic; }
+
+      .section-heading {
+        font-size: 13px; font-weight: 800; margin: 22px 0 10px; color: var(--deep);
+      }
+      .status-tag {
+        display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase;
+        letter-spacing: .5px; padding: 3px 8px; border-radius: 999px;
+      }
+      .status-tag.unverified { background: #eef1f5; color: #44556b; }
+      .status-tag.deferred { background: #fff6e5; color: #8a5a12; }
+      .status-tag.verified { background: #e5f2ea; color: #14663f; }
+      .status-tag.rejected { background: #fdecea; color: #8c2b23; }
+    </style>
+ </head>
+ <body>
+    <header>
+      <h1>EV Charging Locator · Administration</h1>
+      <p>Review the drivers registered in the system and their activity.</p>
+    </header>
+
+    <main>
+      <!-- Sign-in gate: the console is only usable with an administrator token. -->
+      <section id="loginView" class="card">
+        <h2>Administrator sign in</h2>
+        <label for="email">Email</label>
+        <input id="email" type="email" value="admin@ev.app" autocomplete="username" />
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" />
+        <button id="loginButton">Sign in</button>
+        <div id="loginError" class="error hidden"></div>
+        <p class="muted" style="margin-top:14px">Demo administrator credentials are seeded by the backend on first run.</p>
+      </section>
+
+      <section id="dashboardView" class="hidden">
+        <!-- Two jobs: review drivers, and review imported station data. -->
+        <div class="tabs">
+          <button class="tab active" id="tabUsers">Registered users</button>
+          <button class="tab" id="tabStations">Station review <span id="pendingBadge" class="count hidden"></span></button>
+        </div>
+
+        <!-- Users -->
+        <div id="usersPanel">
+          <div class="card">
+            <div class="toolbar">
+              <h2 style="margin:0">Registered users</h2>
+              <div>
+                <button id="refreshButton" class="ghost">Refresh</button>
+                <button id="logoutButton" class="ghost">Sign out</button>
+              </div>
+            </div>
+            <div id="summary" class="row"></div>
+            <p id="generatedAt" class="muted"></p>
+          </div>
+
+          <div class="card">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Role</th>
+                  <th>Vehicles</th>
+                  <th>Bookings</th>
+                  <th>Payments</th>
+                  <th>Total paid (KES)</th>
+                  <th>Registered</th>
+                </tr>
+              </thead>
+              <tbody id="userRows"></tbody>
+            </table>
+            <div id="tableError" class="error hidden"></div>
+          </div>
+        </div>
+
+        <!-- Station verification -->
+        <div id="stationsPanel" class="hidden">
+          <div class="card">
+            <div class="toolbar">
+              <h2 style="margin:0">Imported stations awaiting verification</h2>
+              <button id="refreshStationsButton" class="ghost">Refresh</button>
+            </div>
+            <p class="muted" style="margin-top:0">
+              These records were imported from OpenStreetMap. Crowd-sourced data can be stale or
+              wrong, so nothing here is shown to drivers until you approve it.
+            </p>
+            <div id="stationSummary" class="row"></div>
+            <div id="stationError" class="error hidden"></div>
+          </div>
+
+          <div id="stationQueue"></div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // The token is kept in sessionStorage so closing the tab ends the session.
+      const TOKEN_KEY = 'ev_admin_token';
+
+      const loginView = document.getElementById('loginView');
+      const dashboardView = document.getElementById('dashboardView');
+      const loginError = document.getElementById('loginError');
+      const tableError = document.getElementById('tableError');
+      const userRows = document.getElementById('userRows');
+      const summary = document.getElementById('summary');
+      const generatedAt = document.getElementById('generatedAt');
+
+      const setError = (element, message) => {
+        if (!message) {
+          element.classList.add('hidden');
+          element.textContent = '';
+          return;
+        }
+        element.textContent = message;
+        element.classList.remove('hidden');
+      };
+
+      const escapeHtml = (value) => String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+      const formatDate = (value) => {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+      };
+
+      const renderSummary = (payload) => {
+        const cards = [
+          ['Registered users', payload.totalUsers],
+          ['Drivers', payload.totalDrivers],
+          ['Administrators', payload.totalAdmins]
+        ];
+        summary.innerHTML = cards.map(([label, value]) => `
+          <div class="stat">
+            <div class="value">${escapeHtml(value)}</div>
+            <div class="label">${escapeHtml(label)}</div>
+          </div>`).join('');
+        generatedAt.textContent = `Last updated ${formatDate(payload.generatedAt)}`;
+      };
+
+      const renderUsers = (users) => {
+        if (!users.length) {
+          userRows.innerHTML = '<tr><td colspan="9" class="muted">No registered users yet.</td></tr>';
+          return;
+        }
+
+        userRows.innerHTML = users.map((user) => {
+          const vehicles = user.vehicles.length
+            ? user.vehicles.map((vehicle) => `${escapeHtml(vehicle.type)} · ${escapeHtml(vehicle.registration)}`).join('<br />')
+            : '<span class="muted">None</span>';
+          const roleClass = user.role === 'admin' ? 'admin' : 'driver';
+          return `
+            <tr>
+              <td>${escapeHtml(user.fullName)}</td>
+              <td>${escapeHtml(user.email)}</td>
+              <td>${escapeHtml(user.phoneNumber)}</td>
+              <td><span class="pill ${roleClass}">${escapeHtml(user.role)}</span></td>
+              <td class="vehicles">${vehicles}</td>
+              <td>${escapeHtml(user.bookingCount)}</td>
+              <td>${escapeHtml(user.paymentCount)}</td>
+              <td>${escapeHtml(user.totalPaidKes)}</td>
+              <td>${escapeHtml(formatDate(user.createdAt))}</td>
+            </tr>`;
+        }).join('');
+      };
+
+      async function loadUsers(token) {
+        setError(tableError, '');
+        const response = await fetch('/api/admin/users', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (response.status === 401 || response.status === 403) {
+          sessionStorage.removeItem(TOKEN_KEY);
+          showLogin('Your administrator session has expired. Please sign in again.');
+          return;
+        }
+        if (!response.ok) {
+          throw new Error('Could not load the user list.');
+        }
+        const payload = await response.json();
+        renderSummary(payload);
+        renderUsers(payload.users);
+      }
+
+      function showLogin(message) {
+        dashboardView.classList.add('hidden');
+        loginView.classList.remove('hidden');
+        setError(loginError, message || '');
+      }
+
+      async function showDashboard(token) {
+        loginView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+        try {
+          await loadUsers(token);
+        } catch (error) {
+          setError(tableError, error.message);
+        }
+        // Loaded separately so a failure in the station queue does not stop the
+        // user list from rendering.
+        try {
+          await loadStationQueue(token);
+        } catch (error) {
+          setError(stationError, error.message);
+        }
+      }
+
+      document.getElementById('loginButton').addEventListener('click', async () => {
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        setError(loginError, '');
+
+        try {
+          const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+          const payload = await response.json();
+
+          if (!response.ok) {
+            showLogin(payload.message || 'Sign in failed.');
+            return;
+          }
+          if (payload.user && payload.user.role !== 'admin') {
+            showLogin('This account does not have administrator access.');
+            return;
+          }
+
+          sessionStorage.setItem(TOKEN_KEY, payload.token);
+          await showDashboard(payload.token);
+        } catch {
+          showLogin('Could not reach the server. Confirm the backend is running.');
+        }
+      });
+
+      document.getElementById('refreshButton').addEventListener('click', async () => {
+        const token = sessionStorage.getItem(TOKEN_KEY);
+        if (!token) return showLogin();
+        try {
+          await loadUsers(token);
+        } catch (error) {
+          setError(tableError, error.message);
+        }
+      });
+
+      document.getElementById('logoutButton').addEventListener('click', () => {
+        sessionStorage.removeItem(TOKEN_KEY);
+        showLogin();
+      });
+
+      // Restore an existing session when the page is reopened in the same tab.
+      const existingToken = sessionStorage.getItem(TOKEN_KEY);
+      if (existingToken) {
+        showDashboard(existingToken);
+      }
+
+      // ---------------------------------------------------------------------
+      // Station verification
+      // ---------------------------------------------------------------------
+      // Imported stations are untrusted until a human reviews them. This panel is
+      // the review queue: each card shows what the source data actually contains
+      // (including what is missing) and links out to a real map so a reviewer can
+      // confirm the location before deciding.
+
+      const usersPanel = document.getElementById('usersPanel');
+      const stationsPanel = document.getElementById('stationsPanel');
+      const tabUsers = document.getElementById('tabUsers');
+      const tabStations = document.getElementById('tabStations');
+      const pendingBadge = document.getElementById('pendingBadge');
+      const stationQueue = document.getElementById('stationQueue');
+      const stationSummary = document.getElementById('stationSummary');
+      const stationError = document.getElementById('stationError');
+
+      let pendingCount = 0;
+
+      function switchTab(name) {
+        const onStations = name === 'stations';
+        usersPanel.classList.toggle('hidden', onStations);
+        stationsPanel.classList.toggle('hidden', !onStations);
+        tabUsers.classList.toggle('active', !onStations);
+        tabStations.classList.toggle('active', onStations);
+      }
+
+      tabUsers.addEventListener('click', () => switchTab('users'));
+      tabStations.addEventListener('click', () => switchTab('stations'));
+
+      function toast(message) {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = message;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+
+      // A field the source did not provide is shown as missing rather than blank,
+      // because "unknown" is information the reviewer needs.
+      const fact = (label, value, suffix = '') => {
+        const missing = value === null || value === undefined || value === '' || value === 0;
+        return `
+          <div class="fact">
+            <div class="k">${escapeHtml(label)}</div>
+            <div class="v${missing ? ' missing' : ''}">${missing ? 'not tagged' : escapeHtml(value) + suffix}</div>
+          </div>`;
+      };
+
+      function renderStationSummary(summary) {
+        // summary is a list of { dataClass, verificationStatus, count }
+        const byState = {};
+        summary.forEach((row) => {
+          if (row.dataClass === 'real') byState[row.verificationStatus] = row.count;
+        });
+        const cards = [
+          ['Awaiting review', byState.unverified || 0],
+          ['Verified', byState.verified || 0],
+          ['Rejected', byState.rejected || 0]
+        ];
+        stationSummary.innerHTML = cards.map(([label, value]) => `
+          <div class="stat">
+            <div class="value">${escapeHtml(value)}</div>
+            <div class="label">${escapeHtml(label)}</div>
+          </div>`).join('');
+      }
+
+      // Age of an OSM record, in years, or null when no timestamp was captured.
+      function recordAgeYears(timestamp) {
+        if (!timestamp) return null;
+        const ms = Date.now() - new Date(timestamp).getTime();
+        if (Number.isNaN(ms)) return null;
+        return ms / (365.25 * 24 * 3600 * 1000);
+      }
+
+      // The evidence block: the signals a reviewer needs, gathered from the source
+      // record by the importer so a decision can be made without leaving the page.
+      function renderEvidence(station) {
+        const lines = [];
+
+        // A Wikidata entity id is the strongest single signal that an operator is
+        // a real, referenced organisation rather than a typed-in name.
+        if (station.operatorWikidata) {
+          const id = escapeHtml(station.operatorWikidata);
+          lines.push(`
+            <div class="row-line">
+              <span class="k">Operator entity</span>
+              <span class="v strong"><a href="https://www.wikidata.org/wiki/${id}" target="_blank" rel="noreferrer">${id}</a> — verifiable organisation</span>
+            </div>`);
+        }
+
+        if (station.website) {
+          const url = escapeHtml(station.website);
+          const href = /^https?:/i.test(station.website) ? url : `https://${url}`;
+          lines.push(`
+            <div class="row-line">
+              <span class="k">Website</span>
+              <span class="v"><a href="${href}" target="_blank" rel="noreferrer">${url}</a></span>
+            </div>`);
+        }
+
+        if (station.phone) {
+          lines.push(`<div class="row-line"><span class="k">Phone</span><span class="v">${escapeHtml(station.phone)}</span></div>`);
+        }
+
+        if (station.brand) {
+          lines.push(`<div class="row-line"><span class="k">Brand</span><span class="v">${escapeHtml(station.brand)}</span></div>`);
+        }
+
+        if (station.openingHours) {
+          lines.push(`<div class="row-line"><span class="k">Opening hours</span><span class="v">${escapeHtml(station.openingHours)}</span></div>`);
+        }
+
+        // Staleness. A record nobody has touched in years may describe a charger
+        // that has since closed, which is how a defunct operator was caught.
+        const age = recordAgeYears(station.osmTimestamp);
+        if (station.osmTimestamp) {
+          const edited = escapeHtml(station.osmTimestamp.slice(0, 10));
+          const ageText = age === null ? '' : ` (${age.toFixed(1)} years ago)`;
+          const who = station.osmUser ? ` by ${escapeHtml(station.osmUser)}` : '';
+          lines.push(`
+            <div class="row-line">
+              <span class="k">Last edited</span>
+              <span class="v">${edited}${ageText}${who} · v${escapeHtml(station.osmVersion ?? '?')}</span>
+            </div>`);
+        }
+
+        if (station.checkDate) {
+          lines.push(`<div class="row-line"><span class="k">Checked on ground</span><span class="v">${escapeHtml(station.checkDate)}</span></div>`);
+        }
+
+        if (lines.length === 0) return '';
+        return `
+          <div class="evidence">
+            <div class="evidence-title">Review evidence</div>
+            ${lines.join('')}
+          </div>`;
+      }
+
+      // Builds the card markup for a group of stations and RETURNS it as a string.
+      // It must not write to stationQueue directly: the caller composes several
+      // groups into one document, so writing here would overwrite the sections
+      // that came before it.
+      function renderQueue(stations) {
+        if (!stations.length) return '';
+
+        return stations.map((station) => {
+          const missingHint = [];
+          if (!station.capacity) missingHint.push('no bay count');
+          if (!station.powerKw) missingHint.push('no power rating');
+          if (!station.operator) missingHint.push('no operator name');
+          if (!station.address || station.address.indexOf('OpenStreetMap record') === 0) missingHint.push('no street address');
+
+          const osmLink = `https://www.openstreetmap.org/?mlat=${station.latitude}&mlon=${station.longitude}#map=18/${station.latitude}/${station.longitude}`;
+          const gmapsLink = `https://www.google.com/maps/search/?api=1&query=${station.latitude},${station.longitude}`;
+          const age = recordAgeYears(station.osmTimestamp);
+
+          // The mapper's own note that something needs checking is the closest the
+          // source comes to admitting uncertainty, so it is surfaced prominently.
+          const fixmeBlock = station.fixme
+            ? `<div class="fixme"><strong>Mapper flagged this record</strong>“${escapeHtml(station.fixme)}”</div>`
+            : '';
+
+          // Automatic mis-tag flag. A pharmacy imported as a charging station is
+          // caught this way.
+          const flagBlock = station.suspiciousReason
+            ? `<div class="flag">Possible mis-tag: ${escapeHtml(station.suspiciousReason)}. Do not approve without confirming this is a charging station.</div>`
+            : '';
+
+          // Only warn when the record is genuinely old, so the warning keeps its
+          // meaning instead of appearing on every card.
+          const staleBlock = age !== null && age >= 3
+            ? `<div class="stale">Source record last edited ${age.toFixed(1)} years ago. The charger may have been removed or replaced — confirm it still exists.</div>`
+            : '';
+
+          const priorNote = station.verificationNote
+            ? `<div class="batch-note">Previous decision note: ${escapeHtml(station.verificationNote)}</div>`
+            : '';
+
+          return `
+            <div class="review" data-station="${escapeHtml(station.id)}">
+              <div class="review-head">
+                <div>
+                  <h3 class="review-name">
+                    ${escapeHtml(station.name)}
+                    <span class="status-tag ${escapeHtml(station.verificationStatus || 'unverified')}">${escapeHtml(station.verificationStatus || 'unverified')}</span>
+                  </h3>
+                  <div class="review-meta">
+                    ${escapeHtml(station.city)} · ${escapeHtml(station.latitude.toFixed(5))}, ${escapeHtml(station.longitude.toFixed(5))}<br />
+                    Source: ${escapeHtml(station.source || 'osm')} · ${escapeHtml(station.sourceRef || '')}
+                  </div>
+                  ${priorNote}
+                </div>
+                <div class="review-meta" style="text-align:right">
+                  <a href="${osmLink}" target="_blank" rel="noreferrer">OpenStreetMap</a> ·
+                  <a href="${gmapsLink}" target="_blank" rel="noreferrer">Google Maps</a>
+                </div>
+              </div>
+
+              <div class="review-facts">
+                ${fact('Connector', station.connectorType === 'Unknown' ? '' : station.connectorType)}
+                ${fact('Power', station.powerKw, ' kW')}
+                ${fact('Capacity', station.capacity, ' bays')}
+                ${fact('Operator', station.operator)}
+              </div>
+
+              ${flagBlock}
+              ${fixmeBlock}
+              ${staleBlock}
+              ${renderEvidence(station)}
+
+              ${missingHint.length ? `<div class="warn">Source data is incomplete: ${escapeHtml(missingHint.join(', '))}. Confirm against the map links before approving.</div>` : ''}
+
+              <div class="actions">
+                <input type="text" placeholder="Optional note (why approved or rejected)" data-note />
+                <button class="small" data-approve>Verify</button>
+                <button class="small" data-defer>Defer</button>
+                <button class="small danger" data-reject>Reject</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      async function loadStationQueue(token) {
+        setError(stationError, '');
+        const [queueResponse, deferredResponse, importedResponse] = await Promise.all([
+          fetch('/api/admin/stations/unverified', { headers: { Authorization: `Bearer ${token}` } }),
+          fetch('/api/admin/stations/deferred', { headers: { Authorization: `Bearer ${token}` } }),
+          fetch('/api/admin/stations/imported', { headers: { Authorization: `Bearer ${token}` } })
+        ]);
+
+        if (queueResponse.status === 401 || queueResponse.status === 403) {
+          sessionStorage.removeItem(TOKEN_KEY);
+          showLogin('Your administrator session has expired. Please sign in again.');
+          return;
+        }
+        if (!queueResponse.ok || !importedResponse.ok || !deferredResponse.ok) {
+          throw new Error('Could not load the station review queue.');
+        }
+
+        const queue = await queueResponse.json();
+        const deferred = await deferredResponse.json();
+        const imported = await importedResponse.json();
+
+        // The badge counts everything still needing a decision, so deferred
+        // stations keep contributing to it until they are resolved.
+        pendingCount = queue.count + deferred.count;
+        pendingBadge.textContent = pendingCount;
+        pendingBadge.classList.toggle('hidden', pendingCount === 0);
+
+        renderStationSummary(imported.summary || []);
+        renderQueueWithSections(queue.stations || [], deferred.stations || []);
+      }
+
+      // Deferred stations are shown first: they were reviewed once already, so
+      // resolving them is usually quicker than starting a fresh record.
+      function renderQueueWithSections(unverified, deferred) {
+        if (unverified.length === 0 && deferred.length === 0) {
+          stationQueue.innerHTML = '<div class="card"><div class="empty">Nothing waiting for review. Every imported station has been decided.</div></div>';
+          return;
+        }
+
+        const html = [];
+        if (deferred.length) {
+          html.push(`<div class="section-heading">Deferred earlier — kept, not published (${deferred.length})</div>`);
+          html.push(renderQueue(deferred));
+        }
+        if (unverified.length) {
+          if (deferred.length) {
+            html.push(`<div class="section-heading">Never reviewed (${unverified.length})</div>`);
+          }
+          html.push(renderQueue(unverified));
+        }
+        stationQueue.innerHTML = html.join('');
+      }
+
+      // One delegated handler serves every card, so newly rendered cards work
+      // without rebinding listeners.
+      stationQueue.addEventListener('click', async (event) => {
+        const card = event.target.closest('[data-station]');
+        if (!card) return;
+        const approve = event.target.matches('[data-approve]');
+        const reject = event.target.matches('[data-reject]');
+        const defer = event.target.matches('[data-defer]');
+        if (!approve && !reject && !defer) return;
+
+        const token = sessionStorage.getItem(TOKEN_KEY);
+        if (!token) return showLogin();
+
+        const stationId = card.getAttribute('data-station');
+        const note = card.querySelector('[data-note]').value.trim();
+        const status = approve ? 'verified' : reject ? 'rejected' : 'deferred';
+
+        card.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+
+        try {
+          const response = await fetch(`/api/admin/stations/${encodeURIComponent(stationId)}/verify`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ status, note })
+          });
+          if (!response.ok) {
+            const payload = await response.json().catch(() => ({}));
+            throw new Error(payload.message || 'Could not save the decision.');
+          }
+          const messages = {
+            verified: 'Station verified and now visible to drivers.',
+            rejected: 'Station rejected and kept hidden.',
+            deferred: 'Station deferred — kept in the database, hidden from drivers.'
+          };
+          toast(messages[status]);
+          await loadStationQueue(token);
+        } catch (error) {
+          setError(stationError, error.message);
+          card.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+        }
+      });
+
+      document.getElementById('refreshStationsButton').addEventListener('click', async () => {
+        const token = sessionStorage.getItem(TOKEN_KEY);
+        if (!token) return showLogin();
+        try {
+          await loadStationQueue(token);
+        } catch (error) {
+          setError(stationError, error.message);
+        }
+      });
+    </script>
+ </body>
+</html>

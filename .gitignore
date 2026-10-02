@@ -4,3 +4,25 @@ dist/
 build/
 .DS_Store
 *.log
+# Local SQLite database and its write-ahead log files.
+backend/data/
+
+# Database snapshots and stray SQLite files anywhere in the tree.
+*.db
+*.db-wal
+*.db-shm
+backups/
+
+# Google Play service account key used by `eas submit`. Never commit this.
+google-service-account.json
+*.keystore
+*.jks
+
+# EAS local build state.
+frontend/.expo
+frontend/dist
+
+# Local environment files (never commit real secrets).
+.env
+.env.*
+!.env.example

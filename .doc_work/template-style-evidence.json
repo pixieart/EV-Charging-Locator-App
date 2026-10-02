@@ -1,0 +1,160 @@
+{
+  "input": "C:\\Users\\Hp\\Desktop\\Degree\\4.2\\Project\\proposal and implementation format document.docx",
+  "fonts_by_char_count": {
+    "Segoe UI Symbol": 1
+  },
+  "direct_run_formatting_runs": 1905,
+  "direct_paragraph_formatting_paragraphs": 877,
+  "heading_like_paragraphs_not_heading_style": [
+    {
+      "para_index": 3,
+      "text": "JOMO KENYATTA UNIVERSITY OF AGRICULTURE AND TECHNOLOGY",
+      "style": "Normal"
+    },
+    {
+      "para_index": 4,
+      "text": "SCHOOL OF COMPUTING AND INFORMATION TECHNOLOGY",
+      "style": "Normal"
+    },
+    {
+      "para_index": 5,
+      "text": "BSC. INFORMATION TECHNOLOGY",
+      "style": "Normal"
+    },
+    {
+      "para_index": 19,
+      "text": "SUPERVISOR: DR. JUDY GATERI",
+      "style": "Normal"
+    },
+    {
+      "para_index": 829,
+      "text": "Purpose",
+      "style": "Normal"
+    },
+    {
+      "para_index": 838,
+      "text": "Age Group",
+      "style": "List Paragraph"
+    },
+    {
+      "para_index": 853,
+      "text": "Do you use a credit card or digital payment system?",
+      "style": "List Paragraph"
+    },
+    {
+      "para_index": 869,
+      "text": "Are you aware that banks use automated systems to detect fraud?",
+      "style": "List Paragraph"
+    },
+    {
+      "para_index": 885,
+      "text": "Which feature is most important in a fraud detection system?",
+      "style": "List Paragraph"
+    },
+    {
+      "para_index": 953,
+      "text": "Item",
+      "style": "Table Paragraph"
+    },
+    {
+      "para_index": 954,
+      "text": "Quantity",
+      "style": "Table Paragraph"
+    },
+    {
+      "para_index": 955,
+      "text": "Unit Cost (KES)",
+      "style": "Table Paragraph"
+    },
+    {
+      "para_index": 956,
+      "text": "Total Cost (KES)",
+      "style": "Table Paragraph"
+    },
+    {
+      "para_index": 979,
+      "text": "Total Estimated Budget",
+      "style": "Table Paragraph"
+    },
+    {
+      "para_index": 982,
+      "text": "115,000",
+      "style": "Table Paragraph"
+    },
+    {
+      "para_index": 983,
+      "text": "Task",
+      "style": "Table Paragraph"
+    },
+    {
+      "para_index": 984,
+      "text": "Duration",
+      "style": "Table Paragraph"
+    },
+    {
+      "para_index": 985,
+      "text": "Timeline",
+      "style": "Table Paragraph"
+    }
+  ],
+  "examples": {
+    "direct_paragraph_formatting": [
+      {
+        "para_index": 1,
+        "text": "",
+        "style": "Body Text"
+      },
+      {
+        "para_index": 2,
+        "text": "",
+        "style": "Body Text"
+      },
+      {
+        "para_index": 3,
+        "text": "JOMO KENYATTA UNIVERSITY OF AGRICULTURE AND TECHNOLOGY",
+        "style": "Normal"
+      },
+      {
+        "para_index": 4,
+        "text": "SCHOOL OF COMPUTING AND INFORMATION TECHNOLOGY",
+        "style": "Normal"
+      },
+      {
+        "para_index": 5,
+        "text": "BSC. INFORMATION TECHNOLOGY",
+        "style": "Normal"
+      }
+    ],
+    "direct_run_formatting": [
+      {
+        "para_index": 3,
+        "run_text": "JOMO",
+        "style": "Normal"
+      },
+      {
+        "para_index": 3,
+        "run_text": " ",
+        "style": "Normal"
+      },
+      {
+        "para_index": 3,
+        "run_text": "KENYATTA",
+        "style": "Normal"
+      },
+      {
+        "para_index": 3,
+        "run_text": " ",
+        "style": "Normal"
+      },
+      {
+        "para_index": 3,
+        "run_text": "UNIVERSITY",
+        "style": "Normal"
+      }
+    ]
+  },
+  "notes": [
+    "Direct formatting is not always wrong, but it often causes inconsistent output when templates change.",
+    "Heading-like paragraphs not using Heading styles can break TOC and accessibility."
+  ]
+}
