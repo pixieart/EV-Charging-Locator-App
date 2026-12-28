@@ -410,15 +410,17 @@ test('marks an STK push as failed when the customer cancels', async () => {
 test('refunds a paid future booking to the wallet and allows wallet payment for a replacement booking', async () => {
   const loginResponse = await request(app).post('/api/auth/login').send({ email: 'demo@ev.app', password: 'password123' });
   const token = loginResponse.body.token;
+  const firstSlot = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+  const replacementSlot = new Date(Date.now() + 8 * 24 * 60 * 60 * 1000).toISOString();
   const bookingResponse = await request(app).post('/api/bookings').set('Authorization', `Bearer ${token}`).send({
-    stationId: 'station-001', slotTime: '2026-12-25T08:00:00Z', vehicleType: 'Saloon Car', vehicleRegistration: 'KAA 001A'
+    stationId: 'station-001', slotTime: firstSlot, vehicleType: 'Saloon Car', vehicleRegistration: 'KAA 001A'
   });
   const paymentResponse = await request(app).post('/api/payments').set('Authorization', `Bearer ${token}`).send({
     bookingId: bookingResponse.body.id, amount: 500, method: 'M-Pesa', phoneNumber: '0712345678', simulate: 'success'
   });
   const cancelResponse = await request(app).post(`/api/bookings/${bookingResponse.body.id}/cancel`).set('Authorization', `Bearer ${token}`);
   const replacementResponse = await request(app).post('/api/bookings').set('Authorization', `Bearer ${token}`).send({
-    stationId: 'station-002', slotTime: '2026-12-26T08:00:00Z', vehicleType: 'Saloon Car', vehicleRegistration: 'KAA 001A'
+    stationId: 'station-002', slotTime: replacementSlot, vehicleType: 'Saloon Car', vehicleRegistration: 'KAA 001A'
   });
   const walletPayment = await request(app).post('/api/payments').set('Authorization', `Bearer ${token}`).send({
     bookingId: replacementResponse.body.id, amount: 500, method: 'Wallet'

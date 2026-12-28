@@ -1,10 +1,58 @@
 # EV Charging Locator App
 
-## Overview
-This workspace contains a full-stack EV charging locator prototype with:
-- A Node.js + Express backend with JWT authentication, booking, payments, and route suggestions
-- A React Native frontend with login, station map, bookings, payments, and route planning screens
-- Offline-first station caching for mobile use
+![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=nodedotjs&logoColor=white)
+![React Native](https://img.shields.io/badge/React_Native-Expo-61DAFB?logo=react&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-blue.svg)
+
+A full-stack EV charging discovery and booking prototype for Kenya, built with React Native, Expo, Node.js, Express, and SQLite. The project demonstrates secure authentication, booking workflows, simulated M-Pesa payments, route recommendations, offline station caching, and an administrator verification console.
+
+## Highlights
+
+- Cross-platform mobile and web interface built with React Native and Expo
+- Secure short-lived access tokens and rotating refresh sessions
+- Vehicle management, station search, bookings, wallet balance, and simulated payments
+- Verified and simulated station data with clear data provenance
+- OpenStreetMap import and human verification workflow
+- Offline station caching and structured API error handling
+- Health/readiness endpoints, database migrations, backups, and Docker deployment
+
+## Screenshots
+
+Interface previews are available in [`docs/design-preview.html`](docs/design-preview.html). Live application screens include the station map, booking flow, wallet, registered vehicles, and administrator panel.
+
+## Technology
+
+| Layer | Technologies |
+|---|---|
+| Mobile and web | React Native, Expo, React Navigation, React Native Web |
+| Backend | Node.js, Express, JSON Web Tokens, Helmet, CORS |
+| Data | SQLite, better-sqlite3, migration-based schema management |
+| Maps | React Native Maps, Leaflet, Google Maps/Waze handoff |
+| Testing | Node.js test runner, Supertest |
+| Deployment | Docker, Docker Compose |
+
+## Architecture
+
+```text
+Expo / React Native Client
+        |
+        | REST API + bearer tokens
+        v
+Express API
+  |- Authentication and refresh sessions
+  |- Vehicles and bookings
+  |- Simulated payments and wallet
+  |- Station import and verification
+  `- Administrator console
+        |
+        v
+      SQLite
+```
+
+## Project Status
+
+This is a portfolio and academic prototype. Charging locations are either clearly marked as simulated or sourced from OpenStreetMap and held for verification. Live charger occupancy, tariffs, turn-by-turn navigation, and real M-Pesa transactions are not included.
 
 ## Backend
 - Install dependencies: `cd backend && npm install`
